@@ -1,0 +1,2032 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cement Supply Configuration Center — CPAC</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="iSupplyTheme.css">
+<style>
+:root {
+  --bg: #eef1f4;
+  --surface: #ffffff;
+  --surface2: #f8fafc;
+  --surface3: #eef2f7;
+  --border: #e5e7eb;
+  --border2: #d1d5db;
+  --accent: #e11d2e;
+  --accent2: #ff2b3d;
+  --accent-dim: rgba(225,29,46,0.10);
+  --green: #16a34a;
+  --green-dim: rgba(22,163,74,0.10);
+  --yellow: #f59e0b;
+  --yellow-dim: rgba(245,158,11,0.12);
+  --red: #ef4444;
+  --red-dim: rgba(239,68,68,0.12);
+  --purple: #2563eb;
+  --purple-dim: rgba(37,99,235,0.10);
+  --text: #111827;
+  --text2: #374151;
+  --text3: #64748b;
+  --mono: 'IBM Plex Mono', monospace;
+  --sans: 'IBM Plex Sans Thai', sans-serif;
+  --display: 'Syne', sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; font-family: var(--sans); background: var(--bg); color: var(--text); font-size: 13px; overflow: hidden; }
+
+/* ═══ TOP BAR ═══ */
+.topbar {
+  height: 52px;
+  background: var(--surface);
+  border-bottom: 3px solid var(--accent);
+  box-shadow: 0 10px 30px rgba(17, 24, 39, 0.08);
+  display: flex;
+  align-items: center;
+  padding: 0 20px;
+  gap: 16px;
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+}
+.topbar-brand {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.topbar-brand img {
+  display: block;
+  height: 34px;
+  width: auto;
+  object-fit: contain;
+}
+.topbar-title {
+  font-size: 13px;
+  color: var(--text2);
+  border-left: 1px solid var(--border); 
+  padding-left: 16px;
+  margin-left: 4px;
+}
+.topbar-title span { color: var(--text); font-weight: 500; }
+.topbar-spacer { flex: 1; }
+.badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 4px; font-size: 11px; font-weight: 500; font-family: var(--mono); }
+.badge-draft { background: var(--yellow-dim); color: var(--yellow); border: 1px solid rgba(245,158,11,0.3); }
+.badge-live { background: var(--green-dim); color: var(--green); border: 1px solid rgba(34,197,94,0.3); }
+.badge-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.topbar-btn {
+  padding: 6px 14px; border-radius: 5px; font-size: 12px; font-weight: 500; cursor: pointer; border: none; font-family: var(--sans);
+  transition: all 0.15s;
+}
+.btn-ghost { background: transparent; color: var(--text2); border: 1px solid var(--border); }
+.btn-ghost:hover { color: var(--text); border-color: var(--border2); background: var(--surface2); }
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-primary:hover { background: #2563eb; }
+.btn-success { background: var(--green); color: #052e16; font-weight: 600; }
+.btn-success:hover { background: #16a34a; }
+
+/* ═══ MAIN LAYOUT ═══ */
+.layout {
+  display: grid;
+  grid-template-columns: 280px 1fr 300px;
+  height: calc(100vh - 52px);
+  margin-top: 52px;
+}
+
+/* ═══ LEFT PANEL ═══ */
+.left-panel {
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  display: flex; flex-direction: column;
+  overflow: hidden;
+}
+.panel-header {
+  padding: 14px 16px 10px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.panel-title { font-family: var(--display); font-size: 11px; font-weight: 700; letter-spacing: 0.1em; color: var(--text3); text-transform: uppercase; margin-bottom: 10px; }
+.scope-toggle {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  background: var(--bg); border-radius: 6px; padding: 3px; gap: 2px;
+}
+.scope-btn {
+  padding: 5px 4px; text-align: center; font-size: 10px; font-weight: 500; border-radius: 4px;
+  cursor: pointer; transition: all 0.15s; color: var(--text3); border: none; background: transparent; font-family: var(--sans);
+}
+.scope-btn.active { background: var(--surface3); color: var(--text); }
+
+.filter-group { padding: 10px 16px; border-bottom: 1px solid var(--border); flex-shrink: 0; }
+.filter-label { font-size: 10px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 6px; font-weight: 600; }
+.filter-row { display: flex; gap: 6px; margin-bottom: 6px; }
+.filter-select {
+  flex: 1; background: var(--surface2); border: 1px solid var(--border); border-radius: 5px;
+  color: var(--text); padding: 5px 8px; font-size: 12px; font-family: var(--sans);
+  appearance: none; cursor: pointer;
+}
+.filter-select:focus { outline: none; border-color: var(--accent); }
+.search-input {
+  width: 100%; background: var(--surface2); border: 1px solid var(--border); border-radius: 5px;
+  color: var(--text); padding: 6px 10px; font-size: 12px; font-family: var(--sans);
+}
+.search-input::placeholder { color: var(--text3); }
+.search-input:focus { outline: none; border-color: var(--accent); }
+
+.plant-list { flex: 1; overflow-y: auto; padding: 8px 0; }
+.plant-list::-webkit-scrollbar { width: 4px; }
+.plant-list::-webkit-scrollbar-track { background: transparent; }
+.plant-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+.region-group { margin-bottom: 4px; }
+.region-header {
+  display: flex; align-items: center; gap: 8px; padding: 6px 16px;
+  font-size: 10px; font-weight: 700; color: var(--text3); text-transform: uppercase; letter-spacing: 0.1em;
+  cursor: pointer;
+}
+.region-header:hover { color: var(--text2); }
+.region-count { font-family: var(--mono); background: var(--surface3); padding: 1px 6px; border-radius: 3px; font-size: 10px; }
+
+.plant-item {
+  display: flex; align-items: center; gap: 8px; padding: 6px 16px;
+  cursor: pointer; transition: background 0.1s; border-left: 2px solid transparent;
+}
+.plant-item:hover { background: var(--surface2); }
+.plant-item.selected { background: var(--accent-dim); border-left-color: var(--accent); }
+.plant-item.selected .plant-code { color: var(--accent2); }
+.plant-check { width: 14px; height: 14px; border: 1.5px solid var(--border2); border-radius: 3px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+.plant-item.selected .plant-check { background: var(--accent); border-color: var(--accent); }
+.plant-check svg { display: none; }
+.plant-item.selected .plant-check svg { display: block; }
+.plant-info { flex: 1; min-width: 0; }
+.plant-code { font-family: var(--mono); font-size: 11px; color: var(--text2); }
+.plant-name { font-size: 11px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.plant-tags { display: flex; gap: 3px; }
+.tag { font-size: 9px; padding: 1px 5px; border-radius: 3px; font-weight: 500; font-family: var(--mono); }
+.tag-unmanned { background: var(--purple-dim); color: var(--purple); }
+.tag-sensor { background: var(--green-dim); color: var(--green); }
+.tag-manual { background: var(--yellow-dim); color: var(--yellow); }
+.tag-custom { background: var(--accent-dim); color: var(--accent2); }
+.tag-conflict { background: var(--red-dim); color: var(--red); }
+.tag-type { background: var(--accent-dim); color: var(--accent); }
+.tag-province { background: var(--surface3); color: var(--text2); }
+
+.org-node { margin-bottom: 2px; }
+.org-header {
+  display: flex; align-items: center; gap: 8px; cursor: pointer;
+  transition: background 0.12s, color 0.12s;
+}
+.org-header:hover { background: var(--surface2); color: var(--text); }
+.org-header[data-level="0"] {
+  padding: 7px 16px; font-size: 10px; font-weight: 700; color: var(--text3);
+  text-transform: uppercase; letter-spacing: 0.08em;
+}
+.org-header[data-level="1"] {
+  padding: 6px 16px 6px 30px; font-size: 11px; font-weight: 600; color: var(--text2);
+}
+.org-header[data-level="2"] {
+  padding: 6px 16px 6px 44px; font-size: 10px; font-weight: 600; color: var(--text3);
+}
+.org-chevron { width: 12px; flex-shrink: 0; text-align: center; color: inherit; }
+.org-label { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.org-children.collapsed { display: none; }
+.org-empty { padding: 12px 16px; font-size: 11px; color: var(--text3); }
+.plant-item[data-level="3"] { padding-left: 58px; }
+.plant-subinfo { font-size: 10px; color: var(--text3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.left-bottom { padding: 10px 16px; border-top: 1px solid var(--border); flex-shrink: 0; }
+.sel-summary { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 11px; }
+.sel-count { color: var(--accent2); font-family: var(--mono); font-weight: 500; }
+.ml-btn {
+  width: 100%; padding: 7px; background: var(--purple-dim); border: 1px solid rgba(167,139,250,0.3);
+  color: var(--purple); border-radius: 5px; font-size: 11px; font-weight: 500; cursor: pointer; font-family: var(--sans);
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+}
+.ml-btn:hover { background: rgba(167,139,250,0.2); }
+
+/* ═══ CENTER PANEL ═══ */
+.center-panel {
+  display: flex; flex-direction: column; overflow: hidden;
+  background: var(--bg);
+}
+.tab-bar {
+  display: flex; align-items: center; gap: 2px; padding: 10px 20px 0;
+  background: var(--surface); border-bottom: 1px solid var(--border);
+  overflow-x: auto; flex-shrink: 0;
+}
+.tab-bar::-webkit-scrollbar { height: 0; }
+.tab-item {
+  padding: 8px 14px; font-size: 12px; font-weight: 500; cursor: pointer;
+  border-radius: 6px 6px 0 0; color: var(--text3); border: 1px solid transparent;
+  border-bottom: none; white-space: nowrap; transition: all 0.15s;
+}
+.tab-item:hover { color: var(--text2); }
+.tab-item.active {
+  color: var(--text); background: var(--bg); border-color: var(--border);
+  border-bottom-color: var(--bg); position: relative; top: 1px;
+}
+.tab-dot { width: 6px; height: 6px; border-radius: 50%; display: inline-block; margin-right: 5px; vertical-align: middle; }
+
+.center-scroll { flex: 1; overflow-y: auto; padding: 20px; }
+.center-scroll::-webkit-scrollbar { width: 5px; }
+.center-scroll::-webkit-scrollbar-track { background: transparent; }
+.center-scroll::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+/* Section Cards */
+.section-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+  margin-bottom: 16px; overflow: hidden;
+}
+.section-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 18px; border-bottom: 1px solid var(--border); cursor: pointer;
+}
+.section-head:hover { background: var(--surface2); }
+.section-htitle { font-family: var(--display); font-size: 13px; font-weight: 700; color: var(--text); }
+.section-hsub { font-size: 11px; color: var(--text3); margin-top: 2px; }
+.section-hright { display: flex; align-items: center; gap: 8px; }
+.chevron { font-size: 10px; color: var(--text3); transition: transform 0.2s; }
+.chevron.open { transform: rotate(180deg); }
+.section-body { padding: 18px; }
+
+/* Form Grid */
+.form-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 14px; }
+.form-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 14px; }
+.form-field { display: flex; flex-direction: column; gap: 5px; }
+.field-label { font-size: 11px; color: var(--text3); font-weight: 500; }
+.field-input {
+  background: var(--surface2); border: 1px solid var(--border); border-radius: 5px;
+  color: var(--text); padding: 7px 10px; font-size: 12px; font-family: var(--sans);
+}
+.field-input:focus { outline: none; border-color: var(--accent); }
+select.field-input { appearance: none; cursor: pointer; }
+.field-hint { font-size: 10px; color: var(--text3); margin-top: 2px; }
+
+/* Timeline / Window Grid */
+.timeline-grid {
+  background: var(--surface2); border: 1px solid var(--border); border-radius: 6px; padding: 12px; margin-top: 10px;
+}
+.timeline-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.timeline-day { width: 30px; font-size: 10px; font-weight: 600; color: var(--text3); font-family: var(--mono); }
+.timeline-bar { flex: 1; height: 28px; background: var(--surface3); border-radius: 4px; position: relative; overflow: hidden; }
+.timeline-slot {
+  position: absolute; height: 100%; border-radius: 3px; display: flex; align-items: center;
+  justify-content: center; font-size: 9px; font-family: var(--mono); color: rgba(255,255,255,0.8);
+}
+.slot-receive { background: linear-gradient(90deg, rgba(59,130,246,0.6), rgba(59,130,246,0.4)); border: 1px solid rgba(59,130,246,0.5); }
+.slot-peak { background: rgba(239,68,68,0.25); border: 1px solid rgba(239,68,68,0.4); }
+.slot-offpeak { background: rgba(34,197,94,0.25); border: 1px solid rgba(34,197,94,0.4); }
+.timeline-hours { display: flex; margin-bottom: 4px; margin-left: 38px; }
+.timeline-hour { font-size: 8px; color: var(--text3); font-family: var(--mono); text-align: center; }
+
+/* Logic mode selector */
+.logic-cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 14px; }
+.logic-card {
+  padding: 10px 12px; border-radius: 6px; border: 1.5px solid var(--border);
+  cursor: pointer; transition: all 0.15s;
+}
+.logic-card:hover { border-color: var(--border2); background: var(--surface2); }
+.logic-card.active { border-color: var(--accent); background: var(--accent-dim); }
+.logic-card-title { font-size: 12px; font-weight: 500; color: var(--text); margin-bottom: 3px; }
+.logic-card-desc { font-size: 10px; color: var(--text3); }
+.logic-card.active .logic-card-title { color: var(--accent2); }
+
+/* Scenario Cards */
+.scenario-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.scenario-card { border: 1px solid var(--border); border-radius: 7px; overflow: hidden; }
+.scenario-top { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; }
+.scenario-name { font-size: 12px; font-weight: 600; }
+.scenario-action { font-size: 10px; color: var(--text3); margin-top: 2px; }
+.scenario-body { padding: 10px 14px; background: var(--bg); border-top: 1px solid var(--border); font-size: 11px; color: var(--text2); }
+.scenario-normal .scenario-top { background: var(--green-dim); }
+.scenario-normal .scenario-name { color: var(--green); }
+.scenario-over .scenario-top { background: var(--yellow-dim); }
+.scenario-over .scenario-name { color: var(--yellow); }
+.scenario-short .scenario-top { background: var(--red-dim); }
+.scenario-short .scenario-name { color: var(--red); }
+.scenario-uncertain .scenario-top { background: var(--purple-dim); }
+.scenario-uncertain .scenario-name { color: var(--purple); }
+.scenario-unmanned .scenario-top { background: rgba(100,116,139,0.15); }
+.scenario-unmanned .scenario-name { color: var(--text2); }
+.scenario-truck .scenario-top { background: rgba(245,158,11,0.1); }
+.scenario-truck .scenario-name { color: var(--yellow); }
+
+/* Silo Table */
+.data-table { width: 100%; border-collapse: collapse; }
+.data-table th {
+  text-align: left; padding: 8px 10px; font-size: 10px; font-weight: 600;
+  color: var(--text3); text-transform: uppercase; letter-spacing: 0.08em;
+  border-bottom: 1px solid var(--border); background: var(--surface2);
+}
+.data-table td { padding: 8px 10px; border-bottom: 1px solid var(--border); font-size: 11px; }
+.data-table tr:hover td { background: var(--surface2); }
+.tank-bar { width: 80px; height: 10px; background: var(--surface3); border-radius: 3px; overflow: hidden; }
+.tank-fill { height: 100%; border-radius: 3px; }
+.tank-high { background: linear-gradient(90deg, var(--green), #86efac); }
+.tank-mid { background: linear-gradient(90deg, var(--yellow), #fcd34d); }
+.tank-low { background: linear-gradient(90deg, var(--red), #f87171); }
+.mono { font-family: var(--mono); }
+
+/* Confidence Curve */
+.confidence-chart {
+  background: var(--surface2); border: 1px solid var(--border); border-radius: 6px;
+  padding: 14px; margin-bottom: 12px;
+}
+.conf-title { font-size: 11px; font-weight: 600; color: var(--text2); margin-bottom: 10px; }
+.conf-curve { position: relative; height: 100px; }
+.conf-svg { width: 100%; height: 100%; }
+.conf-nodes { display: flex; justify-content: space-between; margin-top: 6px; }
+.conf-node { text-align: center; }
+.conf-time { font-size: 9px; color: var(--text3); font-family: var(--mono); }
+.conf-pct { font-size: 10px; font-weight: 600; color: var(--accent2); font-family: var(--mono); }
+.conf-highlight { color: var(--green); }
+
+/* 24hr Schedule */
+.schedule-24h {
+  background: var(--surface2); border: 1px solid var(--border); border-radius: 6px; padding: 12px;
+}
+.schedule-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.schedule-label { width: 110px; font-size: 10px; color: var(--text3); flex-shrink: 0; }
+.schedule-track { flex: 1; height: 20px; background: var(--surface3); border-radius: 3px; position: relative; overflow: hidden; }
+.sch-block { position: absolute; height: 100%; border-radius: 2px; }
+.sch-today { background: rgba(59,130,246,0.5); }
+.sch-hybrid { background: rgba(167,139,250,0.5); }
+.sch-tomorrow { background: rgba(34,197,94,0.5); }
+.sch-block { background: rgba(239,68,68,0.3); border: 1px solid rgba(239,68,68,0.4); }
+.sch-night { background: rgba(100,116,139,0.3); }
+
+/* ML Recommendation */
+.ml-card { background: var(--surface2); border: 1px solid rgba(167,139,250,0.3); border-radius: 7px; padding: 14px; margin-bottom: 10px; }
+.ml-card-head { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 10px; }
+.ml-icon { width: 32px; height: 32px; border-radius: 6px; background: var(--purple-dim); display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 14px; }
+.ml-title { font-size: 12px; font-weight: 600; color: var(--purple); }
+.ml-reason { font-size: 11px; color: var(--text2); margin-top: 2px; }
+.ml-conf-row { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+.ml-conf-bar { flex: 1; height: 5px; background: var(--surface3); border-radius: 3px; overflow: hidden; }
+.ml-conf-fill { height: 100%; background: var(--purple); border-radius: 3px; }
+.ml-conf-label { font-size: 10px; font-family: var(--mono); color: var(--purple); }
+.ml-actions { display: flex; gap: 6px; margin-top: 10px; }
+.ml-btn-accept { padding: 4px 12px; background: var(--green-dim); border: 1px solid rgba(34,197,94,0.3); color: var(--green); border-radius: 4px; font-size: 10px; cursor: pointer; font-family: var(--sans); }
+.ml-btn-dismiss { padding: 4px 12px; background: transparent; border: 1px solid var(--border); color: var(--text3); border-radius: 4px; font-size: 10px; cursor: pointer; font-family: var(--sans); }
+
+/* Simulation */
+.sim-chart { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+.sim-box { background: var(--surface2); border: 1px solid var(--border); border-radius: 6px; padding: 12px; }
+.sim-box-title { font-size: 10px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 6px; }
+.sim-number { font-family: var(--mono); font-size: 24px; font-weight: 500; }
+.sim-good { color: var(--green); }
+.sim-warn { color: var(--yellow); }
+.sim-bad { color: var(--red); }
+.sim-label { font-size: 10px; color: var(--text3); }
+
+/* RIGHT PANEL */
+.right-panel {
+  background: var(--surface); border-left: 1px solid var(--border);
+  display: flex; flex-direction: column; overflow: hidden;
+}
+.right-scroll { flex: 1; overflow-y: auto; padding: 16px; }
+.right-scroll::-webkit-scrollbar { width: 4px; }
+.right-scroll::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+.right-section { margin-bottom: 16px; }
+.right-section-title { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text3); margin-bottom: 10px; }
+
+.stat-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--border); }
+.stat-row:last-child { border-bottom: none; }
+.stat-label { font-size: 11px; color: var(--text2); }
+.stat-value { font-family: var(--mono); font-size: 12px; font-weight: 500; color: var(--text); }
+.stat-value.accent { color: var(--accent2); }
+.stat-value.green { color: var(--green); }
+.stat-value.yellow { color: var(--yellow); }
+.stat-value.red { color: var(--red); }
+
+.warning-item { display: flex; gap: 8px; padding: 8px 10px; border-radius: 5px; margin-bottom: 6px; }
+.warning-yellow { background: var(--yellow-dim); border: 1px solid rgba(245,158,11,0.25); }
+.warning-red { background: var(--red-dim); border: 1px solid rgba(239,68,68,0.25); }
+.warning-green { background: var(--green-dim); border: 1px solid rgba(34,197,94,0.25); }
+.warning-icon { font-size: 12px; flex-shrink: 0; margin-top: 1px; }
+.warning-text { font-size: 10px; color: var(--text2); line-height: 1.5; }
+
+.conf-live { background: var(--surface2); border: 1px solid var(--border); border-radius: 6px; padding: 12px; margin-bottom: 12px; }
+.conf-live-time { font-family: var(--mono); font-size: 20px; font-weight: 500; color: var(--text); }
+.conf-live-pct { font-family: var(--mono); font-size: 28px; font-weight: 600; color: var(--accent2); line-height: 1; }
+.conf-live-label { font-size: 10px; color: var(--text3); margin-top: 3px; }
+
+.right-actions { padding: 12px 16px; border-top: 1px solid var(--border); flex-shrink: 0; }
+.action-row { display: flex; gap: 6px; margin-bottom: 6px; }
+.action-row .topbar-btn { flex: 1; text-align: center; padding: 7px; }
+
+/* Bulk action bar */
+.bulk-bar {
+  display: flex; align-items: center; gap: 10px; padding: 8px 20px;
+  background: var(--accent-dim); border-bottom: 1px solid rgba(59,130,246,0.3);
+  font-size: 11px; flex-shrink: 0;
+}
+.bulk-selected { color: var(--accent2); font-family: var(--mono); font-weight: 600; }
+.bulk-actions { display: flex; gap: 6px; margin-left: auto; }
+.bulk-btn {
+  padding: 4px 10px; border-radius: 4px; font-size: 11px; cursor: pointer; font-family: var(--sans);
+  background: transparent; border: 1px solid rgba(59,130,246,0.4); color: var(--accent2);
+}
+.bulk-btn:hover { background: var(--accent-dim); }
+.bulk-btn.danger { border-color: rgba(239,68,68,0.4); color: var(--red); }
+
+/* Version row */
+.version-row { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--border); }
+.version-num { font-family: var(--mono); font-size: 10px; color: var(--text3); width: 30px; }
+.version-info { flex: 1; }
+.version-author { font-size: 11px; color: var(--text); }
+.version-date { font-size: 10px; color: var(--text3); font-family: var(--mono); }
+.version-restore { padding: 2px 8px; border-radius: 3px; font-size: 10px; border: 1px solid var(--border); color: var(--text3); cursor: pointer; background: transparent; font-family: var(--sans); }
+.version-restore:hover { color: var(--text); border-color: var(--border2); }
+
+/* Toggle */
+.toggle-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.toggle-label { font-size: 12px; color: var(--text2); }
+.toggle { width: 34px; height: 18px; background: var(--surface3); border-radius: 9px; position: relative; cursor: pointer; }
+.toggle.on { background: var(--accent); }
+.toggle-knob { position: absolute; width: 14px; height: 14px; background: #fff; border-radius: 50%; top: 2px; left: 2px; transition: left 0.2s; }
+.toggle.on .toggle-knob { left: 18px; }
+
+/* Empty state */
+.empty-state { text-align: center; padding: 40px 20px; }
+.empty-icon { font-size: 32px; margin-bottom: 10px; }
+.empty-title { font-size: 13px; font-weight: 600; color: var(--text2); margin-bottom: 5px; }
+.empty-desc { font-size: 11px; color: var(--text3); }
+
+/* Inline editable */
+.editable { border-bottom: 1px dashed var(--border2); cursor: pointer; }
+.editable:hover { border-bottom-color: var(--accent); color: var(--accent2); }
+
+/* Progress ring mini */
+.mini-ring { position: relative; display: inline-flex; align-items: center; justify-content: center; }
+
+/* Tabs showing active content */
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+
+/* Infobox */
+.infobox { background: var(--surface2); border-left: 3px solid var(--accent); border-radius: 0 5px 5px 0; padding: 8px 12px; margin-bottom: 12px; font-size: 11px; color: var(--text2); line-height: 1.6; }
+.infobox.warn { border-color: var(--yellow); }
+.infobox.good { border-color: var(--green); }
+
+/* Separator */
+.sep { height: 1px; background: var(--border); margin: 14px 0; }
+
+/* Formula box */
+.formula-box { background: var(--bg); border: 1px solid var(--border); border-radius: 5px; padding: 10px 14px; margin: 10px 0; font-family: var(--mono); font-size: 11px; color: var(--accent2); line-height: 1.8; }
+.formula-comment { color: var(--text3); }
+
+/* === INTERACTIVE === */
+.plant-item { user-select: none; }
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="topbar-brand">
+    <img src="cpac-logo.jpg" alt="CPAC SCG logo">
+  </div>
+  <div class="topbar-title">Cement Supply <span>Configuration Center</span></div>
+  <div style="display:flex;align-items:center;gap:6px;margin-left:8px;">
+    <span class="badge badge-draft"><span class="badge-dot"></span>DRAFT</span>
+    <span style="font-size:10px;color:var(--text3);font-family:var(--mono);">v3.2</span>
+  </div>
+  <div class="topbar-spacer"></div>
+  <span style="font-size:11px;color:var(--text3);">Effective:</span>
+  <input type="date" value="2025-06-01" style="background:var(--surface2);border:1px solid var(--border);border-radius:5px;color:var(--text);padding:4px 8px;font-size:11px;font-family:var(--mono);">
+  <button class="topbar-btn btn-ghost">⟳ Load Template</button>
+  <button class="topbar-btn btn-ghost">↗ Compare Versions</button>
+  <button class="topbar-btn btn-primary">Save Draft</button>
+  <button class="topbar-btn btn-success">✓ Publish Rules</button>
+</div>
+
+<!-- MAIN LAYOUT -->
+<div class="layout">
+
+  <!-- ═══ LEFT PANEL ═══ -->
+  <div class="left-panel">
+    <div class="panel-header">
+      <div class="panel-title">Organization Selector</div>
+      <div class="scope-toggle">
+        <button class="scope-btn active" onclick="setScopeBtn(this)">Single Plant</button>
+        <button class="scope-btn" onclick="setScopeBtn(this)">Multi-Select</button>
+        <button class="scope-btn" onclick="setScopeBtn(this)">Entire Division</button>
+      </div>
+    </div>
+    <div class="filter-group">
+      <div class="filter-label">Organization Filters</div>
+      <div class="filter-row">
+        <select class="filter-select" id="divisionFilter"></select>
+        <select class="filter-select" id="departmentFilter"></select>
+      </div>
+      <div class="filter-row">
+        <select class="filter-select" id="sectFilter"></select>
+        <select class="filter-select" id="plantTypeFilter"></select>
+      </div>
+      <input class="search-input" id="plantSearchInput" type="text" placeholder="Search Plant No / Plant Name / Province">
+    </div>
+
+    <div class="plant-list" id="plantList">
+      <!-- NORTH -->
+      <div class="region-group">
+        <div class="region-header">▾ ภาคเหนือ <span class="region-count">12</span></div>
+        <div class="plant-item selected" onclick="togglePlant(this)">
+          <div class="plant-check"><svg width="8" height="6" viewBox="0 0 8 6"><polyline points="1,3 3,5 7,1" fill="none" stroke="white" stroke-width="1.5"/></svg></div>
+          <div class="plant-info">
+            <div class="plant-code">CNX-001</div>
+            <div class="plant-name">เชียงใหม่ สาขา 1 (แม่โจ้)</div>
+          </div>
+          <div class="plant-tags"><span class="tag tag-unmanned">UNM</span><span class="tag tag-sensor">SNS</span></div>
+        </div>
+        <div class="plant-item selected" onclick="togglePlant(this)">
+          <div class="plant-check"><svg width="8" height="6" viewBox="0 0 8 6"><polyline points="1,3 3,5 7,1" fill="none" stroke="white" stroke-width="1.5"/></svg></div>
+          <div class="plant-info">
+            <div class="plant-code">CNX-002</div>
+            <div class="plant-name">เชียงใหม่ สาขา 2 (หางดง)</div>
+          </div>
+          <div class="plant-tags"><span class="tag tag-manual">MAN</span></div>
+        </div>
+        <div class="plant-item selected" onclick="togglePlant(this)">
+          <div class="plant-check"><svg width="8" height="6" viewBox="0 0 8 6"><polyline points="1,3 3,5 7,1" fill="none" stroke="white" stroke-width="1.5"/></svg></div>
+          <div class="plant-info">
+            <div class="plant-code">LPG-001</div>
+            <div class="plant-name">ลำปาง สาขา 1</div>
+          </div>
+          <div class="plant-tags"><span class="tag tag-sensor">SNS</span><span class="tag tag-custom">CFG</span></div>
+        </div>
+        <div class="plant-item" onclick="togglePlant(this)">
+          <div class="plant-check"></div>
+          <div class="plant-info">
+            <div class="plant-code">LPG-002</div>
+            <div class="plant-name">ลำปาง สาขา 2</div>
+          </div>
+          <div class="plant-tags"><span class="tag tag-unmanned">UNM</span></div>
+        </div>
+        <div class="plant-item" onclick="togglePlant(this)">
+          <div class="plant-check"></div>
+          <div class="plant-info">
+            <div class="plant-code">CMG-001</div>
+            <div class="plant-name">เชียงราย สาขา 1</div>
+          </div>
+          <div class="plant-tags"><span class="tag tag-conflict">⚠ CONFLICT</span></div>
+        </div>
+      </div>
+
+      <!-- CENTRAL -->
+      <div class="region-group">
+        <div class="region-header">▾ ภาคกลาง <span class="region-count">28</span></div>
+        <div class="plant-item selected" onclick="togglePlant(this)">
+          <div class="plant-check"><svg width="8" height="6" viewBox="0 0 8 6"><polyline points="1,3 3,5 7,1" fill="none" stroke="white" stroke-width="1.5"/></svg></div>
+          <div class="plant-info">
+            <div class="plant-code">BKK-010</div>
+            <div class="plant-name">ลาดกระบัง (Lat Krabang)</div>
+          </div>
+          <div class="plant-tags"><span class="tag tag-unmanned">UNM</span><span class="tag tag-sensor">SNS</span></div>
+        </div>
+        <div class="plant-item selected" onclick="togglePlant(this)">
+          <div class="plant-check"><svg width="8" height="6" viewBox="0 0 8 6"><polyline points="1,3 3,5 7,1" fill="none" stroke="white" stroke-width="1.5"/></svg></div>
+          <div class="plant-info">
+            <div class="plant-code">BKK-011</div>
+            <div class="plant-name">มีนบุรี (Min Buri)</div>
+          </div>
+          <div class="plant-tags"><span class="tag tag-manual">MAN</span></div>
+        </div>
+        <div class="plant-item" onclick="togglePlant(this)">
+          <div class="plant-check"></div>
+          <div class="plant-info">
+            <div class="plant-code">AYU-001</div>
+            <div class="plant-name">อยุธยา สาขา 1</div>
+          </div>
+          <div class="plant-tags"><span class="tag tag-sensor">SNS</span></div>
+        </div>
+        <div class="plant-item" onclick="togglePlant(this)">
+          <div class="plant-check"></div>
+          <div class="plant-info">
+            <div class="plant-code">NST-001</div>
+            <div class="plant-name">นครสวรรค์ สาขา 1</div>
+          </div>
+          <div class="plant-tags"><span class="tag tag-unmanned">UNM</span></div>
+        </div>
+      </div>
+
+      <!-- EAST -->
+      <div class="region-group">
+        <div class="region-header">▸ ภาคตะวันออก <span class="region-count">18</span></div>
+      </div>
+      <!-- SOUTH -->
+      <div class="region-group">
+        <div class="region-header">▸ ภาคใต้ <span class="region-count">14</span></div>
+      </div>
+    </div>
+
+    <div class="left-bottom">
+      <div class="sel-summary">
+        <span style="color:var(--text2);font-size:11px;">Selected</span>
+        <span class="sel-count" id="selCount">0 plants · 0 sections</span>
+      </div>
+      <div style="margin-bottom:8px;" class="warning-item warning-yellow">
+        <div class="warning-icon">i</div>
+        <div class="warning-text">Organization view follows DIVISION_NAME &gt; DEPARTMENT_NAME &gt; SECT_NAME &gt; PLANT_NAME and settings apply at PLANT_NAME.</div>
+      </div>
+      <button class="ml-btn">
+        <span>✦</span> ML: Suggest Similar Plants
+      </button>
+    </div>
+  </div>
+
+  <!-- ═══ CENTER PANEL ═══ -->
+  <div class="center-panel">
+
+    <!-- Bulk action bar -->
+    <div class="bulk-bar">
+      <span class="bulk-selected">5 plants selected</span>
+      <span style="color:var(--text3);">·</span>
+      <span style="color:var(--text2);font-size:11px;">กำลังแก้ไขแบบ Bulk</span>
+      <div class="bulk-actions">
+        <button class="bulk-btn">⊕ Copy From Plant...</button>
+        <button class="bulk-btn">⊞ Load Template</button>
+        <button class="bulk-btn">↧ Export CSV</button>
+        <button class="bulk-btn danger">✕ Clear Selection</button>
+      </div>
+    </div>
+
+    <!-- Tab bar -->
+    <div class="tab-bar">
+      <div class="tab-item active" onclick="switchTab(this,'tab-receive')"><span class="tab-dot" style="background:var(--accent)"></span>Receiving Window</div>
+      <div class="tab-item" onclick="switchTab(this,'tab-logic')"><span class="tab-dot" style="background:var(--green)"></span>Supply Logic</div>
+      <div class="tab-item" onclick="switchTab(this,'tab-scenario')"><span class="tab-dot" style="background:var(--yellow)"></span>Scenario Rules</div>
+      <div class="tab-item" onclick="switchTab(this,'tab-silo')"><span class="tab-dot" style="background:var(--purple)"></span>Silo Config</div>
+      <div class="tab-item" onclick="switchTab(this,'tab-forecast')"><span class="tab-dot" style="background:var(--accent2)"></span>Forecast Confidence</div>
+      <div class="tab-item" onclick="switchTab(this,'tab-schedule')"><span class="tab-dot" style="background:var(--text3)"></span>Order Schedule</div>
+      <div class="tab-item" onclick="switchTab(this,'tab-ml')"><span class="tab-dot" style="background:var(--purple)"></span>ML Recommendations</div>
+      <div class="tab-item" onclick="switchTab(this,'tab-audit')"><span class="tab-dot" style="background:var(--text3)"></span>Audit / Version</div>
+    </div>
+
+    <div class="center-scroll">
+
+      <!-- ═══ TAB: RECEIVING WINDOW ═══ -->
+      <div id="tab-receive" class="tab-content active">
+        <div class="section-card">
+          <div class="section-head" onclick="toggleSection(this)">
+            <div>
+              <div class="section-htitle">Receiving Mode & Access</div>
+              <div class="section-hsub">กำหนดวิธีรับซีเมนต์และการใช้ระบบอัตโนมัติ</div>
+            </div>
+            <div class="section-hright">
+              <span class="badge badge-live"><span class="badge-dot"></span>Applies to all 5 plants</span>
+              <span class="chevron open">▼</span>
+            </div>
+          </div>
+          <div class="section-body">
+            <div class="form-grid">
+              <div class="form-field">
+                <div class="field-label">Receiving Mode</div>
+                <select class="field-input">
+                  <option>Unmanned (ไม่มีพนักงาน)</option>
+                  <option>Manual (มีพนักงาน)</option>
+                  <option>Semi-Auto</option>
+                </select>
+                <div class="field-hint">3 of 5 plants: Unmanned</div>
+              </div>
+              <div class="form-field">
+                <div class="field-label">SJWD Truck Sensor</div>
+                <select class="field-input">
+                  <option>ใช้ Sensor</option>
+                  <option>ไม่ใช้ Sensor</option>
+                </select>
+              </div>
+              <div class="form-field">
+                <div class="field-label">Auto Lock / Auto Gate</div>
+                <select class="field-input">
+                  <option>เปิดใช้งาน</option>
+                  <option>ปิด</option>
+                  <option>Manual Override เท่านั้น</option>
+                </select>
+              </div>
+            </div>
+            <div class="toggle-row">
+              <div class="toggle-label">รับในช่วง Off-Peak ก่อน</div>
+              <div class="toggle on" onclick="this.classList.toggle('on')"><div class="toggle-knob"></div></div>
+            </div>
+            <div class="toggle-row">
+              <div class="toggle-label">Block การรับในช่วง Peak dispatch</div>
+              <div class="toggle on" onclick="this.classList.toggle('on')"><div class="toggle-knob"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-card">
+          <div class="section-head" onclick="toggleSection(this)">
+            <div>
+              <div class="section-htitle">Receiving Window by Day</div>
+              <div class="section-hsub">ตารางเวลาที่อนุญาตให้รับซีเมนต์แต่ละวัน</div>
+            </div>
+            <div class="section-hright">
+              <button class="topbar-btn btn-ghost" style="font-size:10px;padding:4px 10px;" onclick="event.stopPropagation()">⊕ Copy All Weekdays</button>
+              <span class="chevron open">▼</span>
+            </div>
+          </div>
+          <div class="section-body">
+            <div class="infobox">
+              🔵 รับซีเมนต์ &nbsp; 🔴 Peak Block (ห้ามรับ) &nbsp; 🟢 Off-peak preferred &nbsp;
+              <strong style="color:var(--accent2);">Click slot เพื่อแก้ไข</strong>
+            </div>
+
+            <!-- Hour markers -->
+            <div class="timeline-hours" style="margin-left:46px;">
+              <div class="timeline-hour" style="width:calc(100%/24)">00</div>
+              <div class="timeline-hour" style="width:calc(100%/24)">02</div>
+              <div class="timeline-hour" style="width:calc(100%/24)">04</div>
+              <div class="timeline-hour" style="width:calc(100%/24)">06</div>
+              <div class="timeline-hour" style="width:calc(100%/24)">08</div>
+              <div class="timeline-hour" style="width:calc(100%/24)">10</div>
+              <div class="timeline-hour" style="width:calc(100%/24)">12</div>
+              <div class="timeline-hour" style="width:calc(100%/24)">14</div>
+              <div class="timeline-hour" style="width:calc(100%/24)">16</div>
+              <div class="timeline-hour" style="width:calc(100%/24)">18</div>
+              <div class="timeline-hour" style="width:calc(100%/24)">20</div>
+              <div class="timeline-hour" style="width:calc(100%/24)">22</div>
+            </div>
+
+            <div class="timeline-grid">
+              <!-- MON -->
+              <div class="timeline-row">
+                <div class="timeline-day">MON</div>
+                <div class="timeline-bar">
+                  <div class="timeline-slot slot-receive" style="left:25%;width:12.5%;">06-09</div>
+                  <div class="timeline-slot slot-peak" style="left:33.3%;width:20.8%;" title="Peak: ห้ามรับ"></div>
+                  <div class="timeline-slot slot-receive" style="left:54.2%;width:12.5%;">13-16</div>
+                  <div class="timeline-slot slot-offpeak" style="left:83.3%;width:8.3%;">20-22</div>
+                </div>
+                <button style="margin-left:6px;font-size:10px;background:none;border:none;color:var(--text3);cursor:pointer;">✎</button>
+              </div>
+              <!-- TUE -->
+              <div class="timeline-row">
+                <div class="timeline-day">TUE</div>
+                <div class="timeline-bar">
+                  <div class="timeline-slot slot-receive" style="left:25%;width:12.5%;">06-09</div>
+                  <div class="timeline-slot slot-peak" style="left:33.3%;width:20.8%;"></div>
+                  <div class="timeline-slot slot-receive" style="left:54.2%;width:12.5%;">13-16</div>
+                  <div class="timeline-slot slot-offpeak" style="left:83.3%;width:8.3%;">20-22</div>
+                </div>
+                <button style="margin-left:6px;font-size:10px;background:none;border:none;color:var(--text3);cursor:pointer;">✎</button>
+              </div>
+              <!-- WED -->
+              <div class="timeline-row">
+                <div class="timeline-day">WED</div>
+                <div class="timeline-bar">
+                  <div class="timeline-slot slot-receive" style="left:25%;width:12.5%;">06-09</div>
+                  <div class="timeline-slot slot-peak" style="left:33.3%;width:20.8%;"></div>
+                  <div class="timeline-slot slot-receive" style="left:54.2%;width:16.7%;">13-17</div>
+                </div>
+                <button style="margin-left:6px;font-size:10px;background:none;border:none;color:var(--text3);cursor:pointer;">✎</button>
+              </div>
+              <!-- THU -->
+              <div class="timeline-row">
+                <div class="timeline-day">THU</div>
+                <div class="timeline-bar">
+                  <div class="timeline-slot slot-receive" style="left:25%;width:12.5%;">06-09</div>
+                  <div class="timeline-slot slot-peak" style="left:33.3%;width:20.8%;"></div>
+                  <div class="timeline-slot slot-receive" style="left:54.2%;width:12.5%;">13-16</div>
+                  <div class="timeline-slot slot-offpeak" style="left:83.3%;width:8.3%;">20-22</div>
+                </div>
+                <button style="margin-left:6px;font-size:10px;background:none;border:none;color:var(--text3);cursor:pointer;">✎</button>
+              </div>
+              <!-- FRI -->
+              <div class="timeline-row">
+                <div class="timeline-day">FRI</div>
+                <div class="timeline-bar">
+                  <div class="timeline-slot slot-receive" style="left:25%;width:12.5%;">06-09</div>
+                  <div class="timeline-slot slot-peak" style="left:33.3%;width:25%;"></div>
+                  <div class="timeline-slot slot-receive" style="left:58.3%;width:8.3%;">14-16</div>
+                </div>
+                <button style="margin-left:6px;font-size:10px;background:none;border:none;color:var(--text3);cursor:pointer;">✎</button>
+              </div>
+              <!-- SAT -->
+              <div class="timeline-row">
+                <div class="timeline-day">SAT</div>
+                <div class="timeline-bar">
+                  <div class="timeline-slot slot-offpeak" style="left:25%;width:20.8%;">06-11</div>
+                  <div class="timeline-slot slot-receive" style="left:54.2%;width:12.5%;">13-16</div>
+                </div>
+                <button style="margin-left:6px;font-size:10px;background:none;border:none;color:var(--text3);cursor:pointer;">✎</button>
+              </div>
+              <!-- SUN -->
+              <div class="timeline-row" style="margin-bottom:0">
+                <div class="timeline-day">SUN</div>
+                <div class="timeline-bar">
+                  <div class="timeline-slot slot-offpeak" style="left:0;width:37.5%;">00-09</div>
+                  <div class="timeline-slot slot-offpeak" style="left:79.2%;width:20.8%;">19-24</div>
+                </div>
+                <button style="margin-left:6px;font-size:10px;background:none;border:none;color:var(--text3);cursor:pointer;">✎</button>
+              </div>
+            </div>
+
+            <div class="form-grid" style="margin-top:14px;">
+              <div class="form-field">
+                <div class="field-label">Max Trucks per Slot</div>
+                <input type="number" class="field-input" value="3">
+              </div>
+              <div class="form-field">
+                <div class="field-label">Max Tonnage per Slot (ตัน)</div>
+                <input type="number" class="field-input" value="90">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ TAB: SUPPLY LOGIC ═══ -->
+      <div id="tab-logic" class="tab-content">
+        <div class="section-card">
+          <div class="section-head" onclick="toggleSection(this)">
+            <div>
+              <div class="section-htitle">Supply Logic Mode</div>
+              <div class="section-hsub">เลือกวิธีคำนวณ Replenishment สำหรับกลุ่ม plant นี้</div>
+            </div>
+            <div class="section-hright"><span class="chevron open">▼</span></div>
+          </div>
+          <div class="section-body">
+            <div class="infobox">Target stock ไม่ใช่แค่การเติม — ระบบอาจสั่งเกินกว่า target หากความต้องการพรุ่งนี้สูงและ confidence สูงพอ</div>
+            <div class="logic-cards">
+              <div class="logic-card" onclick="selectLogic(this)">
+                <div class="logic-card-title">📦 Today Actual Usage</div>
+                <div class="logic-card-desc">สั่งตามยอดใช้จริงวันนี้ — ปลอดภัย เหมาะกับ plant ที่ demand นิ่ง</div>
+              </div>
+              <div class="logic-card active" onclick="selectLogic(this)">
+                <div class="logic-card-title">⚡ Hybrid Mode (Recommended)</div>
+                <div class="logic-card-desc">วันนี้จริง + พรุ่งนี้ forecast × confidence — เหมาะกับ plant ขนาดกลาง-ใหญ่</div>
+              </div>
+              <div class="logic-card" onclick="selectLogic(this)">
+                <div class="logic-card-title">🔮 Tomorrow Forecast</div>
+                <div class="logic-card-desc">วางแผนตามยอด forecast พรุ่งนี้ล้วน — ใช้ได้เฉพาะ confidence สูง</div>
+              </div>
+              <div class="logic-card" onclick="selectLogic(this)">
+                <div class="logic-card-title">🛡️ Maintain Target Stock</div>
+                <div class="logic-card-desc">รักษา stock ให้อยู่เหนือ target เสมอ — conservative</div>
+              </div>
+              <div class="logic-card" onclick="selectLogic(this)">
+                <div class="logic-card-title">⏱️ Depletion Time Based</div>
+                <div class="logic-card-desc">สั่งเมื่อ stock จะหมดใน X ชั่วโมง — ดีกับ plant ที่ใช้ sensor</div>
+              </div>
+              <div class="logic-card" onclick="selectLogic(this)">
+                <div class="logic-card-title">🤖 Adaptive (AI-Assisted)</div>
+                <div class="logic-card-desc">ปรับ logic อัตโนมัติตาม confidence curve และประวัติ</div>
+              </div>
+            </div>
+
+            <div class="sep"></div>
+            <div class="formula-box">
+              <span style="color:var(--text3);">// สูตรที่ใช้อยู่ (Hybrid Mode)</span><br>
+              Projected_Demand = Today_Actual + (Tomorrow_Booked × <span style="color:var(--green)">Confidence%</span>)<br>
+              Order_Qty = Max(0, Replenish_Target - Current_Stock) + Buffer_Adj
+            </div>
+
+            <div class="form-grid">
+              <div class="form-field">
+                <div class="field-label">Reorder Point (ตัน)</div>
+                <input type="number" class="field-input" value="45">
+                <div class="field-hint">สั่งเมื่อ stock ต่ำกว่า 45T</div>
+              </div>
+              <div class="form-field">
+                <div class="field-label">Min Shipment Qty (ตัน)</div>
+                <input type="number" class="field-input" value="30">
+              </div>
+              <div class="form-field">
+                <div class="field-label">Max Shipment Qty (ตัน)</div>
+                <input type="number" class="field-input" value="180">
+              </div>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="form-field">
+                <div class="field-label">Preferred Source Plant</div>
+                <select class="field-input">
+                  <option>SLP — ลำปาง (Primary)</option>
+                  <option>SKK — แก่งคอย</option>
+                  <option>STL — ท่าหลวง</option>
+                </select>
+              </div>
+              <div class="form-field">
+                <div class="field-label">หากขาดแคลน — Alternate Source</div>
+                <select class="field-input">
+                  <option>SKK — แก่งคอย</option>
+                  <option>SKW — เขาวง</option>
+                  <option>ปิดใช้งาน</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="toggle-row">
+              <div class="toggle-label">เปิดใช้ AI/Optimizer Recommendation</div>
+              <div class="toggle on" onclick="this.classList.toggle('on')"><div class="toggle-knob"></div></div>
+            </div>
+            <div class="toggle-row">
+              <div class="toggle-label">Auto Adjust ตาม Confidence Curve</div>
+              <div class="toggle on" onclick="this.classList.toggle('on')"><div class="toggle-knob"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ TAB: SCENARIO RULES ═══ -->
+      <div id="tab-scenario" class="tab-content">
+        <div class="infobox" style="margin-bottom:14px;">กำหนด behavior ของระบบในแต่ละสถานการณ์ — คลิก card เพื่อแก้ไข trigger และ action</div>
+        <div class="scenario-grid">
+          <div class="scenario-card scenario-normal">
+            <div class="scenario-top">
+              <div>
+                <div class="scenario-name">✓ Normal Supply</div>
+                <div class="scenario-action" style="color:rgba(34,197,94,0.7);">Standard replenishment · Auto dispatch</div>
+              </div>
+              <span class="badge badge-live"><span class="badge-dot"></span>ACTIVE</span>
+            </div>
+            <div class="scenario-body">
+              Trigger: stock ≥ Reorder Point<br>
+              Action: สั่งตาม Hybrid logic · Source: SLP<br>
+              Priority: <strong>Normal</strong>
+            </div>
+          </div>
+
+          <div class="scenario-card scenario-over">
+            <div class="scenario-top">
+              <div>
+                <div class="scenario-name">⬆ Over Supply</div>
+                <div class="scenario-action" style="color:rgba(245,158,11,0.7);">Pause / Redirect</div>
+              </div>
+              <span class="badge badge-draft"><span class="badge-dot"></span>DRAFT</span>
+            </div>
+            <div class="scenario-body">
+              Trigger: stock &gt; Max Safe Fill<br>
+              Action: หยุดสั่ง · Redirect ส่วนเกินไป plant ใกล้เคียง<br>
+              Fallback: แจ้ง Operator
+            </div>
+          </div>
+
+          <div class="scenario-card scenario-short">
+            <div class="scenario-top">
+              <div>
+                <div class="scenario-name">⚡ Truck Shortage</div>
+                <div class="scenario-action" style="color:rgba(239,68,68,0.7);">Prioritize critical plants</div>
+              </div>
+              <span class="badge badge-live"><span class="badge-dot"></span>ACTIVE</span>
+            </div>
+            <div class="scenario-body">
+              Trigger: Available truck &lt; 60% ของความต้องการ<br>
+              Action: Priority list · Consolidate loads · ขยาย window<br>
+              Override: Emergency dispatch
+            </div>
+          </div>
+
+          <div class="scenario-card scenario-uncertain">
+            <div class="scenario-top">
+              <div>
+                <div class="scenario-name">◐ High Forecast Uncertainty</div>
+                <div class="scenario-action" style="color:rgba(167,139,250,0.7);">Conservative mode</div>
+              </div>
+              <span class="badge badge-live"><span class="badge-dot"></span>ACTIVE</span>
+            </div>
+            <div class="scenario-body">
+              Trigger: Confidence &lt; 60% ก่อน 12:00<br>
+              Action: ใช้ Conservative qty · Split เป็น loads เล็ก<br>
+              Min confidence to commit: <strong style="color:var(--purple);">65%</strong>
+            </div>
+          </div>
+
+          <div class="scenario-card scenario-unmanned">
+            <div class="scenario-top">
+              <div>
+                <div class="scenario-name">🔒 Unmanned Unavailable</div>
+                <div class="scenario-action">Fallback to Manual</div>
+              </div>
+              <span class="badge badge-draft"><span class="badge-dot"></span>DRAFT</span>
+            </div>
+            <div class="scenario-body">
+              Trigger: Sensor offline &gt; 30 นาที<br>
+              Action: Block night delivery · Require manual confirm<br>
+              Notify: Operator + Driver
+            </div>
+          </div>
+
+          <div class="scenario-card scenario-truck">
+            <div class="scenario-top">
+              <div>
+                <div class="scenario-name">🏭 Source Plant Shortage</div>
+                <div class="scenario-action">Switch source · Emergency dispatch</div>
+              </div>
+              <span class="badge badge-draft"><span class="badge-dot"></span>DRAFT</span>
+            </div>
+            <div class="scenario-body">
+              Trigger: SLP loading delay &gt; 2 ชม.<br>
+              Action: Switch → SKK · Reduce buffer · แจ้ง Planner<br>
+              Effective: ทันที จนกว่าจะ resolve
+            </div>
+          </div>
+        </div>
+        <button class="topbar-btn btn-ghost" style="margin-top:12px;width:100%;">⊕ Add Custom Scenario</button>
+      </div>
+
+      <!-- ═══ TAB: SILO CONFIG ═══ -->
+      <div id="tab-silo" class="tab-content">
+        <div class="section-card">
+          <div class="section-head" onclick="toggleSection(this)">
+            <div>
+              <div class="section-htitle">Silo Stock Parameters</div>
+              <div class="section-hsub">11 silos จาก 5 plants ที่เลือก</div>
+            </div>
+            <div class="section-hright">
+              <button class="topbar-btn btn-ghost" style="font-size:10px;padding:4px 10px;" onclick="event.stopPropagation()">↧ Export</button>
+              <button class="topbar-btn btn-ghost" style="font-size:10px;padding:4px 10px;" onclick="event.stopPropagation()">↑ Import CSV</button>
+              <span class="chevron open">▼</span>
+            </div>
+          </div>
+          <div class="section-body" style="padding:0;">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Plant</th>
+                  <th>Silo ID</th>
+                  <th>Product</th>
+                  <th>Capacity (T)</th>
+                  <th>Max Safe Fill</th>
+                  <th>Target Stock</th>
+                  <th>Reorder Point</th>
+                  <th>Critical Low</th>
+                  <th>Fill Level</th>
+                  <th>Sensor</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="mono">CNX-001</td>
+                  <td class="mono">SL-01A</td>
+                  <td>Type I (OPC)</td>
+                  <td class="editable mono">180</td>
+                  <td class="editable mono">162 (90%)</td>
+                  <td class="editable mono">90</td>
+                  <td class="editable mono">45</td>
+                  <td class="editable mono">20</td>
+                  <td><div class="tank-bar"><div class="tank-fill tank-high" style="width:72%"></div></div><span class="mono" style="font-size:10px;margin-left:4px;">130T</span></td>
+                  <td><span class="tag tag-sensor">✓</span></td>
+                </tr>
+                <tr>
+                  <td class="mono">CNX-001</td>
+                  <td class="mono">SL-01B</td>
+                  <td>Type I (OPC)</td>
+                  <td class="editable mono">100</td>
+                  <td class="editable mono">90 (90%)</td>
+                  <td class="editable mono">50</td>
+                  <td class="editable mono">25</td>
+                  <td class="editable mono">10</td>
+                  <td><div class="tank-bar"><div class="tank-fill tank-mid" style="width:41%"></div></div><span class="mono" style="font-size:10px;margin-left:4px;">41T</span></td>
+                  <td><span class="tag tag-sensor">✓</span></td>
+                </tr>
+                <tr>
+                  <td class="mono">CNX-002</td>
+                  <td class="mono">SL-02A</td>
+                  <td>Type III (HES)</td>
+                  <td class="editable mono">180</td>
+                  <td class="editable mono">162 (90%)</td>
+                  <td class="editable mono">80</td>
+                  <td class="editable mono">40</td>
+                  <td class="editable mono">15</td>
+                  <td><div class="tank-bar"><div class="tank-fill tank-low" style="width:18%"></div></div><span class="mono" style="font-size:10px;margin-left:4px;color:var(--red);">32T ⚠</span></td>
+                  <td><span class="tag tag-manual">✗</span></td>
+                </tr>
+                <tr>
+                  <td class="mono">LPG-001</td>
+                  <td class="mono">SL-LP1A</td>
+                  <td>Type I (OPC)</td>
+                  <td class="editable mono">180</td>
+                  <td class="editable mono">165 (91%)</td>
+                  <td class="editable mono">100</td>
+                  <td class="editable mono">50</td>
+                  <td class="editable mono">20</td>
+                  <td><div class="tank-bar"><div class="tank-fill tank-high" style="width:85%"></div></div><span class="mono" style="font-size:10px;margin-left:4px;">153T</span></td>
+                  <td><span class="tag tag-sensor">✓</span></td>
+                </tr>
+                <tr>
+                  <td class="mono">BKK-010</td>
+                  <td class="mono">SL-BK10A</td>
+                  <td>Type I (OPC)</td>
+                  <td class="editable mono">180</td>
+                  <td class="editable mono">162 (90%)</td>
+                  <td class="editable mono">90</td>
+                  <td class="editable mono">45</td>
+                  <td class="editable mono">20</td>
+                  <td><div class="tank-bar"><div class="tank-fill tank-mid" style="width:55%"></div></div><span class="mono" style="font-size:10px;margin-left:4px;">99T</span></td>
+                  <td><span class="tag tag-sensor">✓</span></td>
+                </tr>
+                <tr>
+                  <td class="mono">BKK-010</td>
+                  <td class="mono">SL-BK10B</td>
+                  <td>Type II (SRC)</td>
+                  <td class="editable mono">100</td>
+                  <td class="editable mono">90 (90%)</td>
+                  <td class="editable mono">50</td>
+                  <td class="editable mono">25</td>
+                  <td class="editable mono">10</td>
+                  <td><div class="tank-bar"><div class="tank-fill tank-high" style="width:78%"></div></div><span class="mono" style="font-size:10px;margin-left:4px;">78T</span></td>
+                  <td><span class="tag tag-sensor">✓</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="infobox warn">
+          ⚠ CNX-002 SL-02A มี stock ต่ำกว่า Reorder Point (32T &lt; 40T) และไม่มี sensor — ต้องการ Manual update stock ก่อน publish
+        </div>
+      </div>
+
+      <!-- ═══ TAB: FORECAST CONFIDENCE ═══ -->
+      <div id="tab-forecast" class="tab-content">
+        <div class="section-card">
+          <div class="section-head" onclick="toggleSection(this)">
+            <div>
+              <div class="section-htitle">Confidence Curve Configuration</div>
+              <div class="section-hsub">กำหนด % confidence ของ demand พรุ่งนี้ตามช่วงเวลา</div>
+            </div>
+            <div class="section-hright"><span class="chevron open">▼</span></div>
+          </div>
+          <div class="section-body">
+            <div class="infobox good">
+              📈 หลัง 17:00 — ลูกค้ายืนยันงานพรุ่งนี้แล้วเกือบหมด confidence &gt; 90% → ระบบจะ commit order เต็มจำนวน
+            </div>
+
+            <div class="confidence-chart">
+              <div class="conf-title">Confidence Curve — กลุ่มโรงงานภาคเหนือ (Weekday)</div>
+              <div class="conf-curve">
+                <svg class="conf-svg" viewBox="0 0 600 90" preserveAspectRatio="none">
+                  <defs>
+                    <linearGradient id="confGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.3"/>
+                      <stop offset="100%" stop-color="#3b82f6" stop-opacity="0"/>
+                    </linearGradient>
+                  </defs>
+                  <!-- Grid lines -->
+                  <line x1="0" y1="18" x2="600" y2="18" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
+                  <line x1="0" y1="45" x2="600" y2="45" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
+                  <line x1="0" y1="72" x2="600" y2="72" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
+                  <!-- 90% threshold line -->
+                  <line x1="0" y1="18" x2="600" y2="18" stroke="#22c55e" stroke-width="1" stroke-dasharray="4,3"/>
+                  <text x="4" y="15" fill="#22c55e" font-size="8" font-family="monospace">90%</text>
+                  <!-- Area fill -->
+                  <path d="M0,81 L75,72 L150,63 L225,54 L300,40 L375,28 L450,18 L525,12 L600,10 L600,90 L0,90 Z" fill="url(#confGrad)"/>
+                  <!-- Curve line -->
+                  <path d="M0,81 L75,72 L150,63 L225,54 L300,40 L375,28 L450,18 L525,12 L600,10" fill="none" stroke="#3b82f6" stroke-width="2"/>
+                  <!-- Nodes -->
+                  <circle cx="0" cy="81" r="4" fill="#3b82f6"/>
+                  <circle cx="75" cy="72" r="4" fill="#3b82f6"/>
+                  <circle cx="150" cy="63" r="4" fill="#3b82f6"/>
+                  <circle cx="225" cy="54" r="4" fill="#3b82f6"/>
+                  <circle cx="300" cy="40" r="4" fill="#3b82f6"/>
+                  <circle cx="375" cy="28" r="4" fill="#3b82f6"/>
+                  <circle cx="450" cy="18" r="4" fill="#22c55e"/>
+                  <circle cx="525" cy="12" r="4" fill="#22c55e"/>
+                  <circle cx="600" cy="10" r="4" fill="#22c55e"/>
+                  <!-- Current time marker -->
+                  <line x1="375" y1="0" x2="375" y2="90" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="3,2"/>
+                  <text x="377" y="10" fill="#f59e0b" font-size="8" font-family="monospace">NOW</text>
+                </svg>
+              </div>
+              <div class="conf-nodes">
+                <div class="conf-node"><div class="conf-time">06:00</div><div class="conf-pct">45%</div></div>
+                <div class="conf-node"><div class="conf-time">08:00</div><div class="conf-pct">55%</div></div>
+                <div class="conf-node"><div class="conf-time">10:00</div><div class="conf-pct">65%</div></div>
+                <div class="conf-node"><div class="conf-time">12:00</div><div class="conf-pct">75%</div></div>
+                <div class="conf-node"><div class="conf-time">14:00</div><div class="conf-pct">82%</div></div>
+                <div class="conf-node"><div class="conf-time">16:00</div><div class="conf-pct">88%</div></div>
+                <div class="conf-node"><div class="conf-time">17:00</div><div class="conf-pct conf-highlight">90%+</div></div>
+                <div class="conf-node"><div class="conf-time">19:00</div><div class="conf-pct conf-highlight">95%</div></div>
+                <div class="conf-node"><div class="conf-time">22:00</div><div class="conf-pct conf-highlight">97%</div></div>
+              </div>
+            </div>
+
+            <div class="form-grid">
+              <div class="form-field">
+                <div class="field-label">Min Confidence ก่อน Commit Order</div>
+                <select class="field-input">
+                  <option>65%</option>
+                  <option>70%</option>
+                  <option>75%</option>
+                  <option>80%</option>
+                </select>
+                <div class="field-hint">ต่ำกว่านี้ → ใช้ Conservative mode</div>
+              </div>
+              <div class="form-field">
+                <div class="field-label">Confidence Profile</div>
+                <select class="field-input">
+                  <option>Weekday — Standard</option>
+                  <option>Weekend — Relaxed</option>
+                  <option>Project Week — High</option>
+                  <option>Custom...</option>
+                </select>
+              </div>
+              <div class="form-field">
+                <div class="field-label">Confidence Weighting (Hybrid)</div>
+                <select class="field-input">
+                  <option>Dynamic (ตาม curve)</option>
+                  <option>Fixed 70%</option>
+                  <option>Fixed 80%</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ TAB: ORDER SCHEDULE ═══ -->
+      <div id="tab-schedule" class="tab-content">
+        <div class="section-card">
+          <div class="section-head" onclick="toggleSection(this)">
+            <div>
+              <div class="section-htitle">24-Hour Order Schedule</div>
+              <div class="section-hsub">กำหนดช่วงเวลาที่ระบบอนุญาตให้สร้างและส่ง order</div>
+            </div>
+            <div class="section-hright"><span class="chevron open">▼</span></div>
+          </div>
+          <div class="section-body">
+            <div class="infobox">
+              🔵 Today mode &nbsp; 🟣 Hybrid mode &nbsp; 🟢 Tomorrow planning &nbsp; 🔴 Block (ห้ามสร้าง order) &nbsp; ⬛ Night mode (Unmanned only)
+            </div>
+
+            <div class="schedule-24h">
+              <div style="display:flex;margin-bottom:8px;margin-left:118px;">
+                <div style="font-size:8px;color:var(--text3);font-family:var(--mono);display:flex;width:100%;justify-content:space-between;">
+                  <span>00</span><span>02</span><span>04</span><span>06</span><span>08</span><span>10</span><span>12</span><span>14</span><span>16</span><span>18</span><span>20</span><span>22</span>
+                </div>
+              </div>
+
+              <div class="schedule-row">
+                <div class="schedule-label">Create Order (Today)</div>
+                <div class="schedule-track">
+                  <div class="sch-block sch-today" style="left:25%;width:37.5%;"></div>
+                </div>
+              </div>
+              <div class="schedule-row">
+                <div class="schedule-label">Hybrid Mode</div>
+                <div class="schedule-track">
+                  <div class="sch-block sch-hybrid" style="left:58.3%;width:12.5%;"></div>
+                </div>
+              </div>
+              <div class="schedule-row">
+                <div class="schedule-label">Tomorrow Planning</div>
+                <div class="schedule-track">
+                  <div class="sch-block sch-tomorrow" style="left:70.8%;width:29.2%;"></div>
+                </div>
+              </div>
+              <div class="schedule-row">
+                <div class="schedule-label">Dispatch Allowed</div>
+                <div class="schedule-track">
+                  <div class="sch-block sch-today" style="left:0;width:16.7%;"></div>
+                  <div class="sch-block sch-today" style="left:25%;width:62.5%;"></div>
+                </div>
+              </div>
+              <div class="schedule-row">
+                <div class="schedule-label">Block Window</div>
+                <div class="schedule-track">
+                  <div class="sch-block" style="left:33.3%;width:25%;background:rgba(239,68,68,0.3);border:1px solid rgba(239,68,68,0.4);"></div>
+                </div>
+              </div>
+              <div class="schedule-row">
+                <div class="schedule-label">Night Mode (UNM)</div>
+                <div class="schedule-track">
+                  <div class="sch-block sch-night" style="left:0;width:25%;"></div>
+                  <div class="sch-block sch-night" style="left:87.5%;width:12.5%;"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="sep"></div>
+
+            <div class="form-grid">
+              <div class="form-field">
+                <div class="field-label">Cut-off time — Today Order</div>
+                <input type="time" class="field-input" value="14:00">
+                <div class="field-hint">หลัง 14:00 → switch เป็น Hybrid</div>
+              </div>
+              <div class="form-field">
+                <div class="field-label">Confidence Gate — Tomorrow</div>
+                <input type="time" class="field-input" value="17:00">
+                <div class="field-hint">หลัง 17:00 + conf &gt; 90% → ใช้ demand พรุ่งนี้เต็ม</div>
+              </div>
+              <div class="form-field">
+                <div class="field-label">Emergency Override Window</div>
+                <select class="field-input">
+                  <option>อนุญาต 24 ชม.</option>
+                  <option>เฉพาะ 06:00–20:00</option>
+                  <option>ปิด</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ TAB: ML RECOMMENDATIONS ═══ -->
+      <div id="tab-ml" class="tab-content">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+          <div>
+            <div style="font-size:13px;font-weight:600;color:var(--text);">✦ ML Recommendations</div>
+            <div style="font-size:11px;color:var(--text3);">วิเคราะห์จาก 60 วันย้อนหลัง · อัปเดตล่าสุด: วันนี้ 09:14</div>
+          </div>
+          <select class="field-input" style="width:auto;">
+            <option>5 plants ที่เลือก</option>
+            <option>ภาคเหนือทั้งหมด</option>
+          </select>
+        </div>
+
+        <div class="ml-card">
+          <div class="ml-card-head">
+            <div class="ml-icon">📦</div>
+            <div>
+              <div class="ml-title">Target Stock ต่ำเกินไปสำหรับ CNX-002</div>
+              <div class="ml-reason">จากประวัติ 60 วัน: average daily usage = 68T แต่ target stock ตั้งไว้ 80T เท่ากับคุ้มแค่ 1.2 วัน — เสี่ยง stockout ระหว่าง weekend</div>
+            </div>
+          </div>
+          <div class="ml-conf-row">
+            <div class="ml-conf-bar"><div class="ml-conf-fill" style="width:87%"></div></div>
+            <div class="ml-conf-label">87% confidence</div>
+          </div>
+          <div style="margin-top:8px;font-size:10px;color:var(--text3);">Suggestion: ปรับ Target Stock → 110T (เพิ่มขึ้น 37.5%) เพื่อรองรับ 1.6 วัน</div>
+          <div class="ml-actions">
+            <button class="ml-btn-accept">✓ Accept</button>
+            <button class="ml-btn-dismiss">Dismiss</button>
+          </div>
+        </div>
+
+        <div class="ml-card">
+          <div class="ml-card-head">
+            <div class="ml-icon">🕐</div>
+            <div>
+              <div class="ml-title">Receiving Window ไม่ตรงกับพฤติกรรมจริง</div>
+              <div class="ml-reason">ข้อมูล unloading จริง: 82% ของ truck มาถึงช่วง 07:00–09:00 และ 19:00–21:00 แต่ window ปัจจุบัน block ช่วงกลางคืนทั้งหมด</div>
+            </div>
+          </div>
+          <div class="ml-conf-row">
+            <div class="ml-conf-bar"><div class="ml-conf-fill" style="width:74%"></div></div>
+            <div class="ml-conf-label">74% confidence</div>
+          </div>
+          <div style="margin-top:8px;font-size:10px;color:var(--text3);">Suggestion: เปิด window 19:00–21:00 สำหรับ plant ที่รองรับ Unmanned mode</div>
+          <div class="ml-actions">
+            <button class="ml-btn-accept">✓ Accept</button>
+            <button class="ml-btn-dismiss">Dismiss</button>
+          </div>
+        </div>
+
+        <div class="ml-card">
+          <div class="ml-card-head">
+            <div class="ml-icon">🤝</div>
+            <div>
+              <div class="ml-title">LPG-001 และ LPG-002 มีพฤติกรรมคล้ายกัน 91%</div>
+              <div class="ml-reason">Pattern การใช้ซีเมนต์ เวลาสั่ง และ variability ใกล้เคียงกันมาก — สามารถ group เป็น cluster เดียวเพื่อลดงาน config</div>
+            </div>
+          </div>
+          <div class="ml-conf-row">
+            <div class="ml-conf-bar"><div class="ml-conf-fill" style="width:91%"></div></div>
+            <div class="ml-conf-label">91% confidence</div>
+          </div>
+          <div class="ml-actions">
+            <button class="ml-btn-accept">✓ Merge to Cluster</button>
+            <button class="ml-btn-dismiss">Dismiss</button>
+          </div>
+        </div>
+
+        <div class="sep" style="margin:16px 0;"></div>
+        <div style="font-size:12px;font-weight:600;color:var(--text);margin-bottom:12px;">⬡ Simulation — ผลลัพธ์ของ config ปัจจุบัน (24 ชม. ข้างหน้า)</div>
+
+        <div class="sim-chart">
+          <div class="sim-box">
+            <div class="sim-box-title">Stockout Risk</div>
+            <div class="sim-number sim-warn">1</div>
+            <div class="sim-label">plant (CNX-002) — ต้องแก้ไข target stock</div>
+          </div>
+          <div class="sim-box">
+            <div class="sim-box-title">Overflow Risk</div>
+            <div class="sim-number sim-good">0</div>
+            <div class="sim-label">plants — ระดับปลอดภัย</div>
+          </div>
+          <div class="sim-box">
+            <div class="sim-box-title">Expected Dispatches</div>
+            <div class="sim-number" style="color:var(--text);">7</div>
+            <div class="sim-label">trips ใน 24 ชม. ข้างหน้า</div>
+          </div>
+          <div class="sim-box">
+            <div class="sim-box-title">Avg Coverage</div>
+            <div class="sim-number sim-good">2.1</div>
+            <div class="sim-label">วัน หลังรับซีเมนต์ครบ</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ TAB: AUDIT ═══ -->
+      <div id="tab-audit" class="tab-content">
+        <div class="section-card">
+          <div class="section-head" onclick="toggleSection(this)">
+            <div>
+              <div class="section-htitle">Version History</div>
+              <div class="section-hsub">ประวัติการแก้ไข rule set สำหรับ plant group นี้</div>
+            </div>
+            <div class="section-hright">
+              <button class="topbar-btn btn-ghost" style="font-size:10px;padding:4px 10px;" onclick="event.stopPropagation()">Compare Versions</button>
+              <span class="chevron open">▼</span>
+            </div>
+          </div>
+          <div class="section-body">
+            <div class="version-row">
+              <div class="version-num">v3.2</div>
+              <div class="version-info">
+                <div class="version-author">Kanya P. <span style="color:var(--accent2);font-size:10px;">● DRAFT</span></div>
+                <div class="version-date">2025-05-15 · 10:32 · เพิ่ม scenario Over Supply และแก้ target CNX-002</div>
+              </div>
+              <button class="version-restore" style="color:var(--accent2);border-color:var(--accent);">Current</button>
+            </div>
+            <div class="version-row">
+              <div class="version-num">v3.1</div>
+              <div class="version-info">
+                <div class="version-author">Shine T.</div>
+                <div class="version-date">2025-05-10 · 14:18 · อัปเดต confidence curve weekday</div>
+              </div>
+              <button class="version-restore">Restore</button>
+            </div>
+            <div class="version-row">
+              <div class="version-num">v3.0</div>
+              <div class="version-info">
+                <div class="version-author">Shine T. <span style="color:var(--green);font-size:10px;">● PUBLISHED</span></div>
+                <div class="version-date">2025-05-01 · 08:00 · Effective date เริ่มต้น · Template: North-Standard</div>
+              </div>
+              <button class="version-restore">Restore</button>
+            </div>
+            <div class="version-row">
+              <div class="version-num">v2.8</div>
+              <div class="version-info">
+                <div class="version-author">Praew N.</div>
+                <div class="version-date">2025-04-20 · 11:45 · แก้ receiving window BKK-010</div>
+              </div>
+              <button class="version-restore">Restore</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-card">
+          <div class="section-head" onclick="toggleSection(this)">
+            <div>
+              <div class="section-htitle">Approval Workflow</div>
+              <div class="section-hsub">ต้องผ่านการอนุมัติก่อน Publish</div>
+            </div>
+            <div class="section-hright"><span class="chevron open">▼</span></div>
+          </div>
+          <div class="section-body">
+            <div class="form-grid-2">
+              <div class="form-field">
+                <div class="field-label">Effective Date</div>
+                <input type="date" class="field-input" value="2025-06-01">
+              </div>
+              <div class="form-field">
+                <div class="field-label">Approver</div>
+                <select class="field-input">
+                  <option>Shine T. (Supply Chain Manager)</option>
+                  <option>Regional Lead</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-field">
+              <div class="field-label">Note / เหตุผลการเปลี่ยนแปลง</div>
+              <textarea class="field-input" rows="3" style="resize:vertical;font-family:var(--sans);">อัปเดต target stock สำหรับ CNX-002 เพื่อลด stockout risk ช่วง weekend หลังจาก ML แจ้งเตือน</textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- end center-scroll -->
+  </div><!-- end center-panel -->
+
+  <!-- ═══ RIGHT PANEL ═══ -->
+  <div class="right-panel">
+    <div class="right-scroll">
+
+      <!-- Live Confidence -->
+      <div class="right-section">
+        <div class="right-section-title">Confidence Now</div>
+        <div class="conf-live">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+            <div>
+              <div class="conf-live-time">14:32 น.</div>
+              <div class="conf-live-label">เวลาปัจจุบัน</div>
+            </div>
+            <div style="text-align:right;">
+              <div class="conf-live-pct">82%</div>
+              <div class="conf-live-label">Confidence พรุ่งนี้</div>
+            </div>
+          </div>
+          <div style="margin-top:8px;padding:5px 8px;background:rgba(59,130,246,0.12);border-radius:4px;font-size:10px;color:var(--accent2);">
+            ระบบใช้ 82% ของ demand พรุ่งนี้ในการคำนวณ order
+          </div>
+          <div style="margin-top:5px;font-size:10px;color:var(--text3);">หลัง 17:00 → &gt;90% → commit เต็มจำนวน</div>
+        </div>
+      </div>
+
+      <!-- Scope Summary -->
+      <div class="right-section">
+        <div class="right-section-title">Selected Scope</div>
+        <div class="stat-row"><div class="stat-label">Plants Selected</div><div class="stat-value accent" id="scopePlantCount">0 plants</div></div>
+        <div class="stat-row"><div class="stat-label">Divisions</div><div class="stat-value accent" id="scopeDivisionCount">0 divisions</div></div>
+        <div class="stat-row"><div class="stat-label">Departments</div><div class="stat-value" id="scopeDepartmentCount">0 departments</div></div>
+        <div class="stat-row"><div class="stat-label">Sections</div><div class="stat-value" id="scopeSectionCount">0 sections</div></div>
+        <div class="stat-row"><div class="stat-label">Provinces</div><div class="stat-value green" id="scopeProvinceCount">0 provinces</div></div>
+        <div class="stat-row"><div class="stat-label">Data Source</div><div class="stat-value" id="scopeDataSource" style="font-size:10px;">plant_dataocean_202602271417.csv</div></div>
+      </div>
+
+      <!-- Rule Status -->
+      <div class="right-section">
+        <div class="right-section-title">Rule Status</div>
+        <div class="stat-row"><div class="stat-label">Logic Mode</div><div class="stat-value" style="font-size:11px;color:var(--purple);">Hybrid</div></div>
+        <div class="stat-row"><div class="stat-label">Source Plant</div><div class="stat-value" style="font-size:11px;">SLP (Primary)</div></div>
+        <div class="stat-row"><div class="stat-label">Next Expected Order</div><div class="stat-value" style="font-size:11px;">วันนี้ 16:30</div></div>
+        <div class="stat-row"><div class="stat-label">Scenario Active</div><div class="stat-value green" style="font-size:11px;">Normal Supply</div></div>
+        <div class="stat-row"><div class="stat-label">Rule Source</div><div class="stat-value" style="font-size:10px;">Template + 2 Custom</div></div>
+      </div>
+
+      <!-- Warnings -->
+      <div class="right-section">
+        <div class="right-section-title">Warnings & Issues</div>
+
+        <div class="warning-item warning-red">
+          <div class="warning-icon">🔴</div>
+          <div class="warning-text"><strong>CNX-002 SL-02A</strong><br>Stock ต่ำกว่า Reorder Point · ไม่มี Sensor · ต้องแก้ก่อน Publish</div>
+        </div>
+        <div class="warning-item warning-yellow">
+          <div class="warning-icon">⚠</div>
+          <div class="warning-text"><strong>CMG-001</strong> ไม่ได้ถูก select แต่มี rule ขัดแย้งกับ cluster — ควรตรวจสอบ</div>
+        </div>
+        <div class="warning-item warning-yellow">
+          <div class="warning-icon">⚠</div>
+          <div class="warning-text">Over Supply scenario ยัง <strong>DRAFT</strong> — publish โดยไม่มี fallback เสี่ยง</div>
+        </div>
+        <div class="warning-item warning-green">
+          <div class="warning-icon">✓</div>
+          <div class="warning-text">ML Simulation: 4/5 plants ผ่าน — Stockout risk ต่ำ</div>
+        </div>
+      </div>
+
+      <!-- ML Suggestions mini -->
+      <div class="right-section">
+        <div class="right-section-title">ML Quick Suggestions</div>
+        <div style="background:var(--purple-dim);border:1px solid rgba(167,139,250,0.25);border-radius:6px;padding:10px;font-size:10px;color:var(--text2);line-height:1.7;">
+          ✦ ปรับ Target Stock CNX-002 → 110T<br>
+          ✦ เปิด Window 19:00–21:00 สำหรับ UNM plants<br>
+          ✦ Merge LPG-001 + LPG-002 เป็น cluster<br>
+          <button style="margin-top:8px;width:100%;padding:5px;background:var(--purple-dim);border:1px solid rgba(167,139,250,0.3);color:var(--purple);border-radius:4px;font-size:10px;cursor:pointer;font-family:var(--sans);">ดู Recommendations ทั้งหมด →</button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Right action buttons -->
+    <div class="right-actions">
+      <div style="font-size:10px;color:var(--text3);margin-bottom:8px;text-align:center;">v3.2 · DRAFT · มี 2 issue ต้องแก้ก่อน Publish</div>
+      <div class="action-row">
+        <button class="topbar-btn btn-ghost" style="flex:1;text-align:center;">↗ Preview Changes</button>
+        <button class="topbar-btn btn-ghost" style="flex:1;text-align:center;">⊞ Save Template</button>
+      </div>
+      <div class="action-row">
+        <button class="topbar-btn btn-primary" style="flex:1;text-align:center;">💾 Save Draft</button>
+      </div>
+      <div class="action-row">
+        <button class="topbar-btn btn-success" style="flex:1;text-align:center;" onclick="confirmPublish()">✓ Publish Rules</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Modal confirm -->
+<div id="publishModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:200;display:flex;align-items:center;justify-content:center;">
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:24px;max-width:380px;width:90%;">
+    <div style="font-family:var(--display);font-size:15px;font-weight:700;margin-bottom:6px;">Publish Configuration Rules</div>
+    <div style="font-size:12px;color:var(--text2);margin-bottom:14px;line-height:1.6;">
+      กำลัง publish rule สำหรับ <strong>5 plants · 11 silos</strong><br>
+      Effective date: <strong>1 มิ.ย. 2568</strong><br>
+      <span style="color:var(--yellow);">⚠ ยังมี 2 warning — แน่ใจหรือไม่?</span>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button onclick="closeModal()" class="topbar-btn btn-ghost" style="flex:1;">ยกเลิก</button>
+      <button onclick="closeModal()" class="topbar-btn btn-success" style="flex:1;">✓ Confirm Publish</button>
+    </div>
+  </div>
+</div>
+
+<script src="plant-organization-data.js"></script>
+<script>
+// Tab switching
+function switchTab(el, tabId) {
+  document.querySelectorAll('.tab-item').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  const tab = document.getElementById(tabId);
+  if (tab) tab.classList.add('active');
+}
+
+// Section toggle
+function toggleSection(el) {
+  const body = el.nextElementSibling;
+  const chevron = el.querySelector('.chevron');
+  if (body) {
+    body.style.display = body.style.display === 'none' ? '' : 'none';
+    chevron?.classList.toggle('open');
+  }
+}
+
+// Plant selection
+const organizationCollator = typeof Intl !== 'undefined'
+  ? new Intl.Collator('th')
+  : { compare: (a, b) => String(a).localeCompare(String(b)) };
+
+const organizationRows = Array.isArray(window.plantOrganizationRows)
+  ? window.plantOrganizationRows
+      .map(row => ({
+        divisionName: normalizeText(row.divisionName) || 'Unassigned Division',
+        departmentName: normalizeText(row.departmentName) || 'Unassigned Department',
+        sectName: normalizeText(row.sectName) || 'Unassigned Section',
+        plantNo: normalizeText(row.plantNo),
+        plantName: normalizeText(row.plantName),
+        plantType: normalizeText(row.plantType) || 'N/A',
+        provinceName: normalizeText(row.provinceName) || '-'
+      }))
+      .filter(row => row.plantNo && row.plantName)
+  : [];
+
+const plantState = {
+  selectedPlantNos: new Set(Array.from(new Set(organizationRows.map(row => row.plantNo))).slice(0, 5)),
+  collapsedNodes: new Set(),
+  filters: {
+    division: '',
+    department: '',
+    sect: '',
+    plantType: '',
+    search: ''
+  }
+};
+
+const plantCheckIcon = '<svg width="8" height="6" viewBox="0 0 8 6"><polyline points="1,3 3,5 7,1" fill="none" stroke="white" stroke-width="1.5"/></svg>';
+
+function normalizeText(value) {
+  return String(value == null ? '' : value).trim();
+}
+
+function escapeHtml(value) {
+  return String(value == null ? '' : value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function setText(id, value) {
+  const el = document.getElementById(id);
+  if (el) el.textContent = value;
+}
+
+function uniqueSorted(rows, key) {
+  return Array.from(new Set(rows.map(row => row[key]).filter(Boolean)))
+    .sort((a, b) => organizationCollator.compare(a, b));
+}
+
+function createNodeKey(level, parts) {
+  return [level].concat(parts).join('::');
+}
+
+function populateSelect(selectId, placeholder, options, selectedValue) {
+  const select = document.getElementById(selectId);
+  if (!select) return;
+  const html = [`<option value="">${escapeHtml(placeholder)}</option>`]
+    .concat(options.map(option => `<option value="${escapeHtml(option)}">${escapeHtml(option)}</option>`));
+  select.innerHTML = html.join('');
+  select.value = options.includes(selectedValue) ? selectedValue : '';
+}
+
+function syncOrganizationFilters() {
+  const divisions = uniqueSorted(organizationRows, 'divisionName');
+  if (!divisions.includes(plantState.filters.division)) plantState.filters.division = '';
+  populateSelect('divisionFilter', 'All Divisions', divisions, plantState.filters.division);
+
+  const divisionRows = plantState.filters.division
+    ? organizationRows.filter(row => row.divisionName === plantState.filters.division)
+    : organizationRows;
+  const departments = uniqueSorted(divisionRows, 'departmentName');
+  if (!departments.includes(plantState.filters.department)) plantState.filters.department = '';
+  populateSelect('departmentFilter', 'All Departments', departments, plantState.filters.department);
+
+  const departmentRows = plantState.filters.department
+    ? divisionRows.filter(row => row.departmentName === plantState.filters.department)
+    : divisionRows;
+  const sects = uniqueSorted(departmentRows, 'sectName');
+  if (!sects.includes(plantState.filters.sect)) plantState.filters.sect = '';
+  populateSelect('sectFilter', 'All Sections', sects, plantState.filters.sect);
+
+  const sectRows = plantState.filters.sect
+    ? departmentRows.filter(row => row.sectName === plantState.filters.sect)
+    : departmentRows;
+  const plantTypes = uniqueSorted(sectRows, 'plantType');
+  if (!plantTypes.includes(plantState.filters.plantType)) plantState.filters.plantType = '';
+  populateSelect('plantTypeFilter', 'All Plant Types', plantTypes, plantState.filters.plantType);
+}
+
+function getFilteredRows() {
+  const search = plantState.filters.search.toLocaleLowerCase();
+  return organizationRows.filter(row => {
+    if (plantState.filters.division && row.divisionName !== plantState.filters.division) return false;
+    if (plantState.filters.department && row.departmentName !== plantState.filters.department) return false;
+    if (plantState.filters.sect && row.sectName !== plantState.filters.sect) return false;
+    if (plantState.filters.plantType && row.plantType !== plantState.filters.plantType) return false;
+    if (!search) return true;
+
+    return [
+      row.plantNo,
+      row.plantName,
+      row.provinceName,
+      row.sectName,
+      row.departmentName,
+      row.divisionName
+    ].some(value => value.toLocaleLowerCase().includes(search));
+  });
+}
+
+function buildOrganizationTree(rows) {
+  const divisionMap = new Map();
+
+  rows.forEach(row => {
+    if (!divisionMap.has(row.divisionName)) {
+      divisionMap.set(row.divisionName, { name: row.divisionName, count: 0, departments: new Map() });
+    }
+    const division = divisionMap.get(row.divisionName);
+    division.count += 1;
+
+    if (!division.departments.has(row.departmentName)) {
+      division.departments.set(row.departmentName, { name: row.departmentName, count: 0, sects: new Map() });
+    }
+    const department = division.departments.get(row.departmentName);
+    department.count += 1;
+
+    if (!department.sects.has(row.sectName)) {
+      department.sects.set(row.sectName, { name: row.sectName, count: 0, plants: [] });
+    }
+    const sect = department.sects.get(row.sectName);
+    sect.count += 1;
+    sect.plants.push(row);
+  });
+
+  return Array.from(divisionMap.values())
+    .sort((a, b) => organizationCollator.compare(a.name, b.name))
+    .map(division => ({
+      name: division.name,
+      count: division.count,
+      departments: Array.from(division.departments.values())
+        .sort((a, b) => organizationCollator.compare(a.name, b.name))
+        .map(department => ({
+          name: department.name,
+          count: department.count,
+          sects: Array.from(department.sects.values())
+            .sort((a, b) => organizationCollator.compare(a.name, b.name))
+            .map(sect => ({
+              name: sect.name,
+              count: sect.count,
+              plants: sect.plants.sort((a, b) =>
+                organizationCollator.compare(a.plantName, b.plantName) ||
+                organizationCollator.compare(a.plantNo, b.plantNo)
+              )
+            }))
+        }))
+    }));
+}
+
+function renderOrganizationHeader(level, label, count, nodeKey) {
+  const collapsed = plantState.collapsedNodes.has(nodeKey);
+  return `
+    <div class="org-header" data-level="${level}" data-node-key="${escapeHtml(nodeKey)}" onclick="toggleOrgNode(this)">
+      <span class="org-chevron">${collapsed ? '▸' : '▾'}</span>
+      <span class="org-label">${escapeHtml(label)}</span>
+      <span class="region-count">${count}</span>
+    </div>
+  `;
+}
+
+function renderPlantItem(row) {
+  const isSelected = plantState.selectedPlantNos.has(row.plantNo);
+  return `
+    <div class="plant-item${isSelected ? ' selected' : ''}" data-level="3" data-plant-no="${escapeHtml(row.plantNo)}" onclick="togglePlant(this)">
+      <div class="plant-check">${isSelected ? plantCheckIcon : ''}</div>
+      <div class="plant-info">
+        <div class="plant-code">${escapeHtml(row.plantNo)}</div>
+        <div class="plant-name">${escapeHtml(row.plantName)}</div>
+        <div class="plant-subinfo">${escapeHtml(row.provinceName)} · ${escapeHtml(row.plantType)}</div>
+      </div>
+      <div class="plant-tags">
+        <span class="tag tag-type">${escapeHtml(row.plantType)}</span>
+        <span class="tag tag-province">${escapeHtml(row.provinceName)}</span>
+      </div>
+    </div>
+  `;
+}
+
+function renderOrganizationTree() {
+  const plantList = document.getElementById('plantList');
+  if (!plantList) return;
+
+  const filteredRows = getFilteredRows();
+  if (!filteredRows.length) {
+    plantList.innerHTML = '<div class="org-empty">No plants found for the current organization filters.</div>';
+    updateCount();
+    return;
+  }
+
+  const tree = buildOrganizationTree(filteredRows);
+  plantList.innerHTML = tree.map(division => {
+    const divisionKey = createNodeKey('division', [division.name]);
+    const divisionCollapsed = plantState.collapsedNodes.has(divisionKey);
+    const departmentsHtml = division.departments.map(department => {
+      const departmentKey = createNodeKey('department', [division.name, department.name]);
+      const departmentCollapsed = plantState.collapsedNodes.has(departmentKey);
+      const sectsHtml = department.sects.map(sect => {
+        const sectKey = createNodeKey('sect', [division.name, department.name, sect.name]);
+        const sectCollapsed = plantState.collapsedNodes.has(sectKey);
+        return `
+          <div class="org-node">
+            ${renderOrganizationHeader(2, sect.name, sect.count, sectKey)}
+            <div class="org-children${sectCollapsed ? ' collapsed' : ''}">
+              ${sect.plants.map(renderPlantItem).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div class="org-node">
+          ${renderOrganizationHeader(1, department.name, department.count, departmentKey)}
+          <div class="org-children${departmentCollapsed ? ' collapsed' : ''}">
+            ${sectsHtml}
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    return `
+      <div class="org-node">
+        ${renderOrganizationHeader(0, division.name, division.count, divisionKey)}
+        <div class="org-children${divisionCollapsed ? ' collapsed' : ''}">
+          ${departmentsHtml}
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  updateCount();
+}
+
+function toggleOrgNode(el) {
+  const nodeKey = el && el.dataset ? el.dataset.nodeKey : '';
+  if (!nodeKey) return;
+  if (plantState.collapsedNodes.has(nodeKey)) {
+    plantState.collapsedNodes.delete(nodeKey);
+  } else {
+    plantState.collapsedNodes.add(nodeKey);
+  }
+  renderOrganizationTree();
+}
+
+function togglePlant(el) {
+  const plantNo = el && el.dataset ? el.dataset.plantNo : '';
+  if (!plantNo) {
+    el.classList.toggle('selected');
+    updateCount();
+    return;
+  }
+
+  if (plantState.selectedPlantNos.has(plantNo)) {
+    plantState.selectedPlantNos.delete(plantNo);
+  } else {
+    plantState.selectedPlantNos.add(plantNo);
+  }
+  renderOrganizationTree();
+}
+
+function updateCount() {
+  if (!organizationRows.length) {
+    const sel = document.querySelectorAll('.plant-item.selected').length;
+    setText('selCount', sel + ' plants');
+    return;
+  }
+
+  const selectedRows = organizationRows.filter(row => plantState.selectedPlantNos.has(row.plantNo));
+  const plantCount = selectedRows.length;
+  const divisionCount = new Set(selectedRows.map(row => row.divisionName)).size;
+  const departmentCount = new Set(selectedRows.map(row => row.departmentName)).size;
+  const sectionCount = new Set(selectedRows.map(row => row.sectName)).size;
+  const provinceCount = new Set(selectedRows.map(row => row.provinceName)).size;
+
+  setText('selCount', `${plantCount} plants · ${sectionCount} sections`);
+  setText('scopePlantCount', `${plantCount} plants`);
+  setText('scopeDivisionCount', `${divisionCount} divisions`);
+  setText('scopeDepartmentCount', `${departmentCount} departments`);
+  setText('scopeSectionCount', `${sectionCount} sections`);
+  setText('scopeProvinceCount', `${provinceCount} provinces`);
+}
+
+function initializeOrganizationPanel() {
+  const searchInput = document.getElementById('plantSearchInput');
+  const divisionFilter = document.getElementById('divisionFilter');
+  const departmentFilter = document.getElementById('departmentFilter');
+  const sectFilter = document.getElementById('sectFilter');
+  const plantTypeFilter = document.getElementById('plantTypeFilter');
+
+  if (!organizationRows.length) {
+    const plantList = document.getElementById('plantList');
+    if (plantList) {
+      plantList.innerHTML = '<div class="org-empty">Organization data could not be loaded from plant_dataocean_202602271417.csv.</div>';
+    }
+    updateCount();
+    return;
+  }
+
+  if (divisionFilter && !divisionFilter.dataset.bound) {
+    divisionFilter.addEventListener('change', () => {
+      plantState.filters.division = divisionFilter.value;
+      plantState.filters.department = '';
+      plantState.filters.sect = '';
+      plantState.collapsedNodes.clear();
+      syncOrganizationFilters();
+      renderOrganizationTree();
+    });
+    divisionFilter.dataset.bound = 'true';
+  }
+
+  if (departmentFilter && !departmentFilter.dataset.bound) {
+    departmentFilter.addEventListener('change', () => {
+      plantState.filters.department = departmentFilter.value;
+      plantState.filters.sect = '';
+      plantState.collapsedNodes.clear();
+      syncOrganizationFilters();
+      renderOrganizationTree();
+    });
+    departmentFilter.dataset.bound = 'true';
+  }
+
+  if (sectFilter && !sectFilter.dataset.bound) {
+    sectFilter.addEventListener('change', () => {
+      plantState.filters.sect = sectFilter.value;
+      plantState.collapsedNodes.clear();
+      syncOrganizationFilters();
+      renderOrganizationTree();
+    });
+    sectFilter.dataset.bound = 'true';
+  }
+
+  if (plantTypeFilter && !plantTypeFilter.dataset.bound) {
+    plantTypeFilter.addEventListener('change', () => {
+      plantState.filters.plantType = plantTypeFilter.value;
+      plantState.collapsedNodes.clear();
+      renderOrganizationTree();
+    });
+    plantTypeFilter.dataset.bound = 'true';
+  }
+
+  if (searchInput && !searchInput.dataset.bound) {
+    searchInput.addEventListener('input', () => {
+      plantState.filters.search = searchInput.value.trim();
+      plantState.collapsedNodes.clear();
+      renderOrganizationTree();
+    });
+    searchInput.dataset.bound = 'true';
+  }
+
+  syncOrganizationFilters();
+  renderOrganizationTree();
+}
+
+// Scope button
+function setScopeBtn(el) {
+  document.querySelectorAll('.scope-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+}
+
+// Logic card
+function selectLogic(el) {
+  document.querySelectorAll('.logic-card').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+}
+
+// Publish modal
+function confirmPublish() {
+  document.getElementById('publishModal').style.display = 'flex';
+}
+function closeModal() {
+  document.getElementById('publishModal').style.display = 'none';
+}
+
+// Init modal display fix
+document.getElementById('publishModal').style.display = 'none';
+initializeOrganizationPanel();
+</script>
+</body>
+</html>
